@@ -52,7 +52,7 @@ function cornerText(items, pageWidth, pageHeight, region) {
 }
 
 async function renderCorner(page, region) {
-  const viewport = page.getViewport({ scale: 4 });
+  const viewport = page.getViewport({ scale: 2.5 });
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.ceil(viewport.width * region.width));
   canvas.height = Math.max(1, Math.ceil(viewport.height * region.height));
@@ -192,7 +192,7 @@ async function startWorker() {
       langPath: assetUrl("/ocr"),
       workerBlobURL: false,
       gzip: true,
-      cacheMethod: "refresh",
+      cacheMethod: "write",
     }),
     45000,
   );
@@ -242,6 +242,15 @@ async function readHandwriting(canvas) {
   const { gray, blue, width, height } = pixels(canvas);
   const found = findNumberBoxes(gray, blue, width, height);
   const boxes = found?.boxes ?? [];
+  if (boxes.length >= 6 && boxes.length <= 8) {
+    const shaped = boxes.map((box) => classifyGlyph(gray, width, box)).join("");
+    if (/^\d{7}$/.test(shaped)) {
+      return {
+        number: boxes.length === 7 ? correctDigits(shaped, boxes, gray, width) : shaped,
+        exact: true,
+      };
+    }
+  }
   const row = boxes.length
     ? {
         x0: Math.min(...boxes.map((box) => box.x0)),
@@ -257,34 +266,23 @@ async function readHandwriting(canvas) {
       };
   const engine = await worker();
   if (!engine) return { number: "", exact: false };
-  const reads = [];
   const line = cropOf(canvas, row, boxes.length ? 0.35 : 0.08);
   try {
-    reads.push(await recognize(engine, line, "7"));
-    reads.push(await recognize(engine, line, "13"));
+    const reads = [await recognize(engine, line, "7")];
     let chosen = chooseReading(reads);
-    if (!chosen.exact) {
-      const binary = binarize(line, 170);
-      reads.push(await recognize(engine, binary, "7"));
-      binary.width = 0;
-      binary.height = 0;
-      chosen = chooseReading(reads);
-    }
     if (!chosen.exact && boxes.length >= 5 && boxes.length <= 9) {
-      const shaped = boxes.map((box) => classifyGlyph(gray, width, box)).join("");
-      if (/^\d{7}$/.test(shaped)) reads.push({ number: shaped, confidence: 84 });
       let digits = "";
       for (const box of boxes) {
         const glyph = cropOf(canvas, box, 0.28);
-        const read = await recognize(engine, binarize(glyph, 170), "10");
+        const read = await recognize(engine, glyph, "10");
         glyph.width = 0;
         glyph.height = 0;
         digits += read.number.replace(/\D/g, "")[0] ?? "";
       }
-      if (digits.length >= 5) reads.push({ number: digits, confidence: digits.length === 7 ? 62 : 45 });
+      if (digits.length >= 4) reads.push({ number: digits, confidence: digits.length === 7 ? 62 : 45 });
       chosen = chooseReading(reads);
     }
-    if (!boxes.length && chosen.number && (chosen.number.length !== 7 || reads.every((read) => (read.confidence || 0) < 35))) {
+    if (!boxes.length && chosen.number && (chosen.number.length !== 7 || (reads[0].confidence || 0) < 35)) {
       return { number: "", exact: false };
     }
     return chosen.exact && boxes.length === 7
