@@ -1,6 +1,6 @@
 import { o as interop } from "./rolldown-runtime-C0FnF6B9.js";
-import { n as basePath } from "./index-YsXZgtoS.js";
-import { r as parseCornerText } from "./routes-n2Mh6DUM.js";
+import { n as basePath } from "./index-hand3.js";
+import { r as parseCornerText } from "./routes-hand3.js";
 import { classifyGlyph, correctDigits, findNumberBoxes } from "./ink-hand3.js";
 
 let workerPromise = null;
