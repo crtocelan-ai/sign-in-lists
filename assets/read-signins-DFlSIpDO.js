@@ -1,3 +1,351 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/pdf-BW15Hqk6.js","assets/index-YsXZgtoS.js","assets/rolldown-runtime-C0FnF6B9.js","assets/src-SuYvKHvm.js"])))=>i.map(i=>d[i]);
-import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{n as t,t as n}from"./index-YsXZgtoS.js";import{r}from"./routes-n2Mh6DUM.js";var i=null;async function a(e,t,i){i.onStatus(`Opening the PDF…`);let a=await n(()=>import(`./pdf-BW15Hqk6.js`),__vite__mapDeps([0,1,2])),s=(await n(async()=>{let{default:e}=await import(`./pdf.worker.min-nPT1SkGa.js`);return{default:e}},[])).default;a.GlobalWorkerOptions.workerSrc=s;let f=a.getDocument({data:e.slice(),wasmUrl:A(`/pdfjs/`)}),p=await f.promise,h=p.numPages;if(h===0)throw await f.destroy(),Error(`This PDF has no pages.`);let g=null,_=!1;try{for(let e=0;e<h&&!i.shouldStop();e++){i.onStatus(`Reading page ${e+1} of ${h}…`);let n=await p.getPage(e+1),a=n.getViewport({scale:1}),s=(n.rotate??0)%360==0,f=null;if(s){let e=await n.getTextContent(),i=[];for(let t of e.items){if(!(`str`in t)||!(`transform`in t))continue;let e=t.str,n=t.transform;e.trim()&&i.push({str:e,x:n[4]??0,y:n[5]??0})}let s=o(i,a.width,a.height,t);if(s.trim()){let e=r(s);e.number&&(f=e)}}let v=await c(n,t),y=await l(n),S=await M(v,v.width,.86),w=f?.number??``,T=f?.exact??!1,E=f?`text`:`none`;if(!T){let e=await d(v);e&&(w=e,T=!0,E=`scan`)}if(!T&&!i.shouldStop()){let t=x(v),n=t?null:u(v),r=t??(n?b(n):null);if(n&&(n.width=0,n.height=0),r){let n=t?C(t):``;if(/^0\d{6}$/.test(n))w=n,T=!0,E=`scan`,r.width=0,r.height=0;else if(_||(i.onStatus(`Starting the reader…`),g=await O(),_=!0,i.onStatus(`Reading page ${e+1} of ${h}…`)),g&&!i.shouldStop()){let e=await m(g,r);r.width=0,r.height=0,e.exact&&e.number.startsWith(`0`)&&(w=e.number,T=!0,E=`scan`)}else r.width=0,r.height=0}}v.width=0,v.height=0,n.cleanup(),i.onPage({index:e,member:w,exact:T,source:w?E:`none`,cropUrl:S,thumbUrl:y})}}finally{await f.destroy()}}function o(e,t,n,r){let i=t*r.width,a=n*(1-r.height),o=e.filter(e=>e.x<=i&&e.y>=a);return o.sort((e,t)=>t.y-e.y||e.x-t.x),s(o)}function s(e){let t=[],n=1/0;for(let r of e){let e=t[t.length-1];!e||Math.abs(r.y-n)>4?(t.push([r.str]),n=r.y):e.push(r.str)}return t.map(e=>e.join(` `)).join(`
-`)}async function c(e,t){let n=e.getViewport({scale:4}),r=document.createElement(`canvas`);r.width=Math.max(1,Math.ceil(n.width*t.width)),r.height=Math.max(1,Math.ceil(n.height*t.height));let i=r.getContext(`2d`,{alpha:!1,willReadFrequently:!0});if(!i)throw Error(`Couldn’t draw this page.`);return i.fillStyle=`#ffffff`,i.fillRect(0,0,r.width,r.height),await e.render({canvasContext:i,canvas:r,viewport:n}).promise,r}async function l(e){let t=e.getViewport({scale:.28}),n=document.createElement(`canvas`);n.width=Math.max(1,Math.ceil(t.width)),n.height=Math.max(1,Math.ceil(t.height));let r=n.getContext(`2d`,{alpha:!1});if(!r)return``;r.fillStyle=`#ffffff`,r.fillRect(0,0,n.width,n.height),await e.render({canvasContext:r,canvas:n,viewport:t}).promise;let i=await M(n,n.width,.72);return n.width=0,n.height=0,i}function u(e){let t=document.createElement(`canvas`);t.width=e.width*2,t.height=e.height*2;let n=t.getContext(`2d`,{willReadFrequently:!0});if(!n)return e;n.imageSmoothingEnabled=!0,n.fillStyle=`#ffffff`,n.fillRect(0,0,t.width,t.height),n.drawImage(e,0,0,t.width,t.height);let r=n.getImageData(0,0,t.width,t.height),i=r.data;for(let e=0;e<i.length;e+=4){let t=(i[e]*.299+i[e+1]*.587+i[e+2]*.114-128)*1.85+128,n=t<0?0:t>255?255:t;i[e]=n,i[e+1]=n,i[e+2]=n}return n.putImageData(r,0,0),t}async function d(e){let t=e.getContext(`2d`,{willReadFrequently:!0});if(!t||e.width<40||e.height<40)return``;try{let{prepareZXingModule:r,readBarcodes:i}=await n(async()=>{let{prepareZXingModule:e,readBarcodes:t}=await import(`./reader-BGCbDmbu.js`);return{prepareZXingModule:e,readBarcodes:t}},[]);f||=r({fireImmediately:!0,overrides:{locateFile:e=>A(`/zxing/${e}`)}}),await f;let a=await i(t.getImageData(0,0,e.width,e.height),{formats:[`Code93`,`Code128`,`Code39`],tryHarder:!0,maxNumberOfSymbols:1});for(let e of a){let t=e.text.replace(/\D/g,``);if(/^0\d{6}$/.test(t))return t}let o=p(e),s=o.getContext(`2d`,{willReadFrequently:!0}),c=s?await i(s.getImageData(0,0,o.width,o.height),{formats:[`Code93`,`Code128`,`Code39`],tryHarder:!0,maxNumberOfSymbols:1}):[];o.width=0,o.height=0;for(let e of c){let t=e.text.replace(/\D/g,``);if(/^0\d{6}$/.test(t))return t}}catch(e){console.error(e)}return``}var f=null;function p(e){let t=Math.max(1,Math.floor(e.height*.62)),n=document.createElement(`canvas`);n.width=e.width*2,n.height=t*2;let r=n.getContext(`2d`,{willReadFrequently:!0});if(!r)return e;r.imageSmoothingEnabled=!1,r.fillStyle=`#ffffff`,r.fillRect(0,0,n.width,n.height),r.drawImage(e,0,0,e.width,t,0,0,n.width,n.height);let i=r.getImageData(0,0,n.width,n.height),a=i.data;for(let e=0;e<a.length;e+=4){let t=a[e]*.299+a[e+1]*.587+a[e+2]*.114,n=t>228?255:Math.max(0,(t-30)*1.25);a[e]=n,a[e+1]=n,a[e+2]=n}return r.putImageData(i,0,0),n}async function m(e,t){let n=g(t,3),r=await _(e,n,`7`),i=await _(e,n,`13`);n.width=0,n.height=0;let a=T(t,v(t,r.number,i.number));return{number:a,exact:/^\d{7}$/.test(a)}}function h(e,t,n,r,i){let a=Math.max(0,Math.floor(t)),o=Math.max(0,Math.floor(n)),s=Math.max(1,Math.min(e.width-a,Math.ceil(r))),c=Math.max(1,Math.min(e.height-o,Math.ceil(i))),l=document.createElement(`canvas`);l.width=s,l.height=c;let u=l.getContext(`2d`);return u?(u.fillStyle=`#ffffff`,u.fillRect(0,0,s,c),u.drawImage(e,a,o,s,c,0,0,s,c),l):e}function g(e,t){let n=t;for(;e.width*n>1500||e.height*n>360;)n*=.75;let r=document.createElement(`canvas`);r.width=Math.max(1,Math.round(e.width*n)),r.height=Math.max(1,Math.round(e.height*n));let i=r.getContext(`2d`);return i?(i.imageSmoothingEnabled=!1,i.fillStyle=`#ffffff`,i.fillRect(0,0,r.width,r.height),i.drawImage(e,0,0,r.width,r.height),r):e}async function _(e,t,n=`7`){if(t.width<40||t.height<20)return{number:``,exact:!1};await e.setParameters({tessedit_pageseg_mode:n,tessedit_char_whitelist:`0123456789`,user_defined_dpi:`300`,load_system_dawg:`0`,load_freq_dawg:`0`});let i=await e.recognize(t);return r(i.data.text)}function v(e,t,n){if(t===n)return t;let r=/^\d{7}$/.test(t),i=/^\d{7}$/.test(n);if(r&&!i)return t;if(i&&!r)return n;if(!r||!i)return t.length>=n.length?t:n;let a=t.split(``);for(let r=0;r<7;r++)t[r]!==n[r]&&(a[r]=y(t[r],n[r],E(e,r)));return a.join(``)}function y(e,t,n){let r=n>=2?[`8`]:n===1?[`0`,`4`,`6`,`9`]:[`1`,`2`,`3`,`5`,`7`],i=r.includes(e),a=r.includes(t);return i&&!a?e:a&&!i?t:n===1&&(e===`0`||t===`0`)?`0`:n===0&&(e===`1`||t===`1`)?`1`:e}function b(e,t=`tight`){let n=e.getContext(`2d`,{willReadFrequently:!0});if(!n||e.width<40||e.height<40)return null;let{width:r,height:i}=e,a=n.getImageData(0,0,r,i).data,o=Math.floor(r*.68),s=Math.ceil(o/2),c=Array(i),l=Array(i);for(let e=0;e<i;e++){let t=0,n=0,i=!1,u=e*r*4;for(let e=0;e<o;e+=2){let r=a[u+e*4]<145;r&&n++,e>0&&r!==i&&t++,i=r}c[e]=t,l[e]=n/s}let u=[...c].sort((e,t)=>e-t),d=u[Math.floor(u.length/2)]??0,f=Math.max(16,d*2.4),p=c.map((e,t)=>e>=f&&l[t]>.08&&l[t]<.72),m=-1,g=0,_=-1,v=Math.floor(i*.8);for(let e=0;e<=v;e++)if(e<v&&p[e])_<0&&(_=e);else if(_>=0){let t=e-_;t>g&&(g=t,m=_),_=-1}if(m<0||g<Math.max(16,Math.round(i*.035)))return null;let y=m,b=m+g,x=Array(o).fill(0);for(let e=y;e<b;e++){let t=e*r*4;for(let e=0;e<o;e++)a[t+e*4]<145&&x[e]++}let S=-1,C=-1;for(let e=0;e<o;e++)x[e]/g>.35&&(S<0&&(S=e),C=e);if(S<0||C-S<50)return null;let w=C-S+1,T=Math.ceil(w/2),E=Array(i).fill(0);for(let e=0;e<i;e++){let t=e*r*4,n=0;for(let e=S;e<=C;e+=2)a[t+e*4]<150&&n++;E[e]=n/T}let D=b;for(;D<i-2&&E[D]<.03;)D++;if(D>b+g*.85||D>=i-8)return null;let O=Math.max(0,D-3),k=0,A=Math.max(5,Math.round(g*.1)),j=D,M=Math.min(i-1,O+Math.round(g*1.35));for(let e=D;e<M;e++)if(E[e]<.025){if(k++,k>=A&&j>O+10)break}else k=0,j=e;if(j=Math.min(i-1,j+Math.round(g*.12)),t===`high`)O=Math.max(0,b-Math.round(g*.22));else if(t===`low`){let e=Math.max(8,Math.round((j-O)*.7));O=Math.min(i-24,O+e),j=Math.min(i-1,j+e)}let N=Math.max(12,Math.round((C-S)*.08)),P=Math.max(0,S-N),F=Math.min(r-P,C-S+N*2),I=j-O;return I<14||F<40||I>320||F>900?null:h(e,P,O,F,I)}function x(e){let t=e.getContext(`2d`,{willReadFrequently:!0});if(!t||e.width<40||e.height<40)return null;let{width:n,height:r}=e,i=t.getImageData(0,0,n,r).data,a=Math.floor(n*.8),o=Math.floor(r*.58);for(let e=Math.floor(r*.34);e<r;e++){let t=0,r=0,s=e*n*4;for(let e=0;e<a;e+=2){let n=s+e*4,a=i[n]*.299+i[n+1]*.587+i[n+2]*.114;r++,a<110&&t++}if(r>0&&t/r>.2){o=e;break}}let s=Math.max(10,o-10),c=Math.max(1,Math.ceil(a/2)),l=Array(s).fill(0);for(let e=0;e<s;e++){let t=0,r=e*n*4;for(let e=0;e<a;e+=2){let n=r+e*4;S(i[n],i[n+1],i[n+2])&&t++}l[e]=t/c}let u=[],d=0;for(;d<s;)if(l[d]>.015){let e=d;for(;d<s&&l[d]>.008;)d++;if(d-e>=26){let t=0;for(let n=e;n<d;n++)t=Math.max(t,l[n]);u.push({start:e,end:d,peak:t})}}else d++;if(u.length===0)return null;u.sort((e,t)=>t.end-t.start-(e.end-e.start)||t.peak-e.peak);let f=u[0];if(f.peak<.03)return null;let p=Math.max(0,f.start-8),m=Math.min(s,f.end+8),h=-1,g=-1,_=Math.max(1,Math.ceil((m-p)/2));for(let e=0;e<a;e++){let t=0;for(let r=p;r<m;r+=2){let a=(r*n+e)*4;S(i[a],i[a+1],i[a+2])&&t++}t/_>.08&&(h<0&&(h=e),g=e)}if(h<0||g-h<50||g-h>900)return null;let v=Math.max(0,h-14),y=Math.min(n-v,g-h+28),b=m-p;if(b<20||b>320)return null;let x=document.createElement(`canvas`);x.width=y,x.height=b;let C=x.getContext(`2d`);if(!C)return null;C.fillStyle=`#ffffff`,C.fillRect(0,0,y,b);let w=C.getImageData(0,0,y,b),T=w.data;for(let e=0;e<b;e++)for(let t=0;t<y;t++){let r=((p+e)*n+(v+t))*4;if(!S(i[r],i[r+1],i[r+2]))continue;let a=(e*y+t)*4;T[a]=0,T[a+1]=0,T[a+2]=0,T[a+3]=255}return C.putImageData(w,0,0),x}function S(e,t,n){let r=e*.299+t*.587+n*.114;return n>e+8&&n>=t-8&&r<220&&r>30}function C(e){let t=e.getContext(`2d`,{willReadFrequently:!0});if(!t||e.width<20||e.height<20)return``;let{width:n,height:r}=e,i=t.getImageData(0,0,n,r).data,a=new Uint8Array(n*r);for(let e=0;e<a.length;e++)i[e*4]<128&&(a[e]=1);let o=new Uint8Array(a.length),s=[],c=Math.max(40,Math.round(r*.8));for(let e=0;e<r;e++)for(let t=0;t<n;t++){let r=e*n+t;if(!a[r]||o[r])continue;let i=[r];o[r]=1;let l=0,u=t,d=t,f=e,p=e;for(;i.length>0;){let e=i.pop();l++;let t=e%n,r=(e-t)/n;t<u&&(u=t),t>d&&(d=t),r<f&&(f=r),r>p&&(p=r);let s=[e-1,e+1,e-n,e+n];for(let e of s)e<0||e>=a.length||o[e]||!a[e]||Math.abs(e%n-t)>1||(o[e]=1,i.push(e))}l>=c&&s.push({x0:u,y0:f,x1:d,y1:p})}if(s.length===0)return``;let l=Math.max(...s.map(e=>e.y1-e.y0)),u=s.filter(e=>e.y1-e.y0>=l*.55).sort((e,t)=>e.x0-t.x0);if(u.length!==7)return``;let d=``;for(let e of u){let t=w(a,n,r,e);if(!t)return``;d+=t}return d}function w(e,t,n,r){let i=r.x1-r.x0+1,a=r.y1-r.y0+1;if(a<8||i<4)return null;let o=i/a;if(o>.75||o<.15)return null;let s=new Uint8Array(i*a);for(let n=0;n<a;n++)for(let a=0;a<i;a++)e[(r.y0+n)*t+r.x0+a]&&(s[n*i+a]=1);let c=D(s,i,a,0,i),l=(e,t)=>{let n=0,r=Math.max(0,e),o=Math.max(r+1,t);for(let e=r;e<o&&e<a;e++)for(let t=0;t<i;t++)s[e*i+t]&&n++;return n/(i*Math.max(1,Math.min(a,o)-r))},u=l(0,Math.floor(a/3)),d=l(Math.floor(a/3),Math.floor(2*a/3)),f=l(Math.floor(2*a/3),a),p=0,m=0,h=Math.max(1,Math.floor(i/2));for(let e=0;e<a;e++)for(let t=0;t<i;t++)s[e*i+t]&&(t<h?p++:m++);let g=p/(a*h),_=m/(a*Math.max(1,i-h)),v=(e,t)=>{let n=Math.max(0,e),r=Math.min(a,Math.max(n+1,t)),o=0;for(let e=0;e<i;e++)for(let t=n;t<r;t++)if(s[t*i+e]){o++;break}return o/i},y=v(0,Math.max(1,Math.floor(a/4))),b=v(Math.floor(3*a/4),a);return c>=1&&o>=.38&&o<=.7&&Math.abs(g-_)<.12&&b>.55?`0`:c>=1&&_>g+.08||c===0&&_>g+.08&&y>.6&&d<.22&&b<.8?`9`:b<.28&&y>.45&&o>.42?`7`:d>u+.1&&d>f+.08&&y<.45?`4`:o<=.33&&y<.6?`1`:d+.04<u&&d<=f+.02&&y>.5&&b>.5&&g+.02>=_?`2`:b>.85&&g+.1<_&&d<.2?`5`:_>g&&b>.35?`3`:null}function T(e,t){let n=t;return(/^[2689]13\d{4}$/.test(n)||/^[2689]\d{6}$/.test(n)&&E(e,0)===1)&&(n=`0${n.slice(1)}`),/^04\d{5}$/.test(n)&&E(e,1)===0&&(n=`01${n.slice(2)}`),n}function E(e,t){let n=e.getContext(`2d`,{willReadFrequently:!0});if(!n||e.width<8||e.height<8)return 0;let{width:r,height:i}=e,a=n.getImageData(0,0,r,i).data,o=new Uint8Array(r*i),s=Array(r).fill(0);for(let e=0;e<i;e++)for(let t=0;t<r;t++)a[(e*r+t)*4]>=120||(o[e*r+t]=1,s[t]++);let c=Math.max(2,Math.round(i*.28)),l=[],u=0;for(;u<r;){for(;u<r&&s[u]<c;)u++;if(u>=r)break;let e=u;for(;u<r&&s[u]>=c;)u++;u-e>=3&&l.push({start:e,end:u})}let d=l[t];return d?D(o,r,i,d.start,d.end):0}function D(e,t,n,r,i){let a=i-r,o=new Uint8Array(a*n),s=[],c=(i,c)=>{if(i<0||c<0||i>=a||c>=n)return;let l=c*a+i;o[l]||e[c*t+r+i]||(o[l]=1,s.push(l))};for(let e=0;e<a;e++)c(e,0),c(e,n-1);for(let e=0;e<n;e++)c(0,e),c(a-1,e);for(;s.length>0;){let e=s.pop(),t=e%a,n=(e-t)/a;c(t+1,n),c(t-1,n),c(t,n+1),c(t,n-1)}let l=0,u=new Uint8Array(a*n);for(let i=0;i<a*n;i++){let s=i%a,c=(i-s)/a;if(o[i]||u[i]||e[c*t+r+s])continue;let d=0,f=[i];for(u[i]=1;f.length>0;){let i=f.pop();d++;let s=i%a,c=(i-s)/a;for(let[i,l]of[[1,0],[-1,0],[0,1],[0,-1]]){let d=s+i,p=c+l;if(d<0||p<0||d>=a||p>=n)continue;let m=p*a+d;u[m]||o[m]||e[p*t+r+d]||(u[m]=1,f.push(m))}}d>=4&&l++}return l}async function O(){return i||=k().catch(e=>(i=null,console.error(e),null)),i}async function k(){let{createWorker:t}=await n(async()=>{let{createWorker:t}=await import(`./src-SuYvKHvm.js`).then(t=>e(t.default,1));return{createWorker:t}},__vite__mapDeps([3,2]));return await j(t(`eng`,1,{workerPath:A(`/ocr/worker.min.js`),corePath:A(`/ocr/tesseract-core.wasm.js`),langPath:A(`/ocr`),workerBlobURL:!1,gzip:!0,cacheMethod:`refresh`}),45e3)}function A(e){let n=t(window.location.hostname,window.location.pathname)??``,r=e.replace(/^\//,``);return n?new URL(`${n}/${r}`,window.location.origin).href:new URL(r,new URL(`/sign-in-lists/`,window.location.href)).href}function j(e,t){return new Promise((n,r)=>{let i=window.setTimeout(()=>r(Error(`The reader took too long to start.`)),t);e.then(e=>{window.clearTimeout(i),n(e)},e=>{window.clearTimeout(i),r(e)})})}function M(e,t,n){let r=Math.min(1,t/e.width),i=document.createElement(`canvas`);i.width=Math.max(1,Math.round(e.width*r)),i.height=Math.max(1,Math.round(e.height*r));let a=i.getContext(`2d`);return a?(a.fillStyle=`#ffffff`,a.fillRect(0,0,i.width,i.height),a.drawImage(e,0,0,i.width,i.height),new Promise(e=>{i.toBlob(t=>{e(t?URL.createObjectURL(t):``)},`image/jpeg`,n)})):Promise.resolve(``)}export{a as readSignInPdf};
+import { o as interop } from "./rolldown-runtime-C0FnF6B9.js";
+import { n as basePath } from "./index-YsXZgtoS.js";
+import { r as parseCornerText } from "./routes-n2Mh6DUM.js";
+import { correctDigits, findNumberBoxes } from "./ink.js";
+
+let workerPromise = null;
+let zxingReady = null;
+
+function assetUrl(path) {
+  const base = basePath(window.location.hostname, window.location.pathname) ?? "";
+  const relative = path.replace(/^\//, "");
+  if (base) return new URL(`${base}/${relative}`, window.location.origin).href;
+  return new URL(relative, new URL("/sign-in-lists/", window.location.href)).href;
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error("The reader took too long to start.")), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function pdfjs() {
+  return import("./pdf-BW15Hqk6.js");
+}
+
+function cornerText(items, pageWidth, pageHeight, region) {
+  const maxX = pageWidth * region.width;
+  const minY = pageHeight * (1 - region.height);
+  const lines = [];
+  let lineY = Infinity;
+  const picked = items
+    .filter((item) => item.x <= maxX && item.y >= minY)
+    .sort((a, b) => b.y - a.y || a.x - b.x);
+  for (const item of picked) {
+    const line = lines.at(-1);
+    if (!line || Math.abs(item.y - lineY) > 4) {
+      lines.push([item.str]);
+      lineY = item.y;
+    } else line.push(item.str);
+  }
+  return lines.map((line) => line.join(" ")).join("\n");
+}
+
+async function renderCorner(page, region) {
+  const viewport = page.getViewport({ scale: 4 });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.ceil(viewport.width * region.width));
+  canvas.height = Math.max(1, Math.ceil(viewport.height * region.height));
+  const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+  if (!ctx) throw new Error("Couldn’t draw this page.");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+  return canvas;
+}
+
+async function renderThumb(page) {
+  const viewport = page.getViewport({ scale: 0.28 });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.ceil(viewport.width));
+  canvas.height = Math.max(1, Math.ceil(viewport.height));
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return "";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+  const url = await jpegUrl(canvas, canvas.width, 0.72);
+  canvas.width = 0;
+  canvas.height = 0;
+  return url;
+}
+
+function jpegUrl(canvas, maxWidth, quality) {
+  const scale = Math.min(1, maxWidth / canvas.width);
+  const out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(canvas.width * scale));
+  out.height = Math.max(1, Math.round(canvas.height * scale));
+  const ctx = out.getContext("2d");
+  if (!ctx) return Promise.resolve("");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(canvas, 0, 0, out.width, out.height);
+  return new Promise((resolve) => {
+    out.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : ""), "image/jpeg", quality);
+  });
+}
+
+function barcodeNumber(text) {
+  const digits = text.replace(/\D/g, "");
+  if (/^0\d{6}$/.test(digits) || /^\d{7}$/.test(digits)) return digits;
+  return "";
+}
+
+async function readBarcode(canvas) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx || canvas.width < 40 || canvas.height < 40) return "";
+  try {
+    const { prepareZXingModule, readBarcodes } = await import("./reader-BGCbDmbu.js");
+    zxingReady ||= prepareZXingModule({
+      fireImmediately: true,
+      overrides: { locateFile: (file) => assetUrl(`/zxing/${file}`) },
+    });
+    await zxingReady;
+    const formats = ["Code93", "Code128", "Code39"];
+    const hits = await readBarcodes(ctx.getImageData(0, 0, canvas.width, canvas.height), {
+      formats,
+      tryHarder: true,
+      maxNumberOfSymbols: 1,
+    });
+    for (const hit of hits) {
+      const number = barcodeNumber(hit.text);
+      if (number) return number;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+  return "";
+}
+
+function pixels(canvas) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const { width, height } = canvas;
+  const data = ctx.getImageData(0, 0, width, height).data;
+  const gray = new Uint8Array(width * height);
+  const blue = new Uint8Array(width * height);
+  for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const y = (r * 0.299 + g * 0.587 + b * 0.114) | 0;
+    gray[p] = y;
+    if (b > r + 8 && b >= g - 8 && y < 220 && y > 25) blue[p] = 1;
+  }
+  return { gray, blue, width, height };
+}
+
+function cropOf(source, box, padRatio) {
+  const tall = Math.max(1, box.y1 - box.y0 + 1);
+  const pad = Math.round(tall * padRatio);
+  const x = Math.max(0, box.x0 - pad);
+  const y = Math.max(0, box.y0 - pad);
+  const w = Math.max(1, Math.min(source.width - x, box.x1 - box.x0 + 1 + pad * 2));
+  const h = Math.max(1, Math.min(source.height - y, box.y1 - box.y0 + 1 + pad * 2));
+  const scale = Math.max(1, Math.min(3, 78 / h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, x, y, w, h, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function binarize(source, cutoff) {
+  const canvas = document.createElement("canvas");
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(source, 0, 0);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = image.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const y = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+    const v = y < cutoff ? 0 : 255;
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
+async function startWorker() {
+  const loaded = await import("./src-SuYvKHvm.js");
+  const { createWorker } = interop(loaded.default, 1);
+  return withTimeout(
+    createWorker("eng", 1, {
+      workerPath: assetUrl("/ocr/worker.min.js"),
+      corePath: assetUrl("/ocr/tesseract-core.wasm.js"),
+      langPath: assetUrl("/ocr"),
+      workerBlobURL: false,
+      gzip: true,
+      cacheMethod: "refresh",
+    }),
+    45000,
+  );
+}
+
+function worker() {
+  workerPromise ||= startWorker().catch((error) => {
+    workerPromise = null;
+    console.error(error);
+    return null;
+  });
+  return workerPromise;
+}
+
+async function recognize(engine, canvas, mode) {
+  if (canvas.width < 12 || canvas.height < 12) return { number: "", confidence: 0 };
+  await engine.setParameters({
+    tessedit_pageseg_mode: mode,
+    tessedit_char_whitelist: "0123456789",
+    user_defined_dpi: "300",
+  });
+  const result = await engine.recognize(canvas);
+  return { number: result?.data?.text ?? "", confidence: result?.data?.confidence ?? 0 };
+}
+
+function chooseReading(reads) {
+  const items = [];
+  for (const read of reads) {
+    const number = read.number.replace(/\D/g, "").slice(0, 8);
+    if (number.length >= 5) items.push({ number, confidence: read.confidence || 0 });
+  }
+  const exact = items.filter((item) => item.number.length === 7);
+  if (exact.length) {
+    const agreed = exact.find((item) => exact.filter((other) => other.number === item.number).length >= 2);
+    if (agreed) return { number: agreed.number, exact: true };
+    exact.sort((a, b) => b.confidence - a.confidence);
+    if (exact[0].confidence >= 28) return { number: exact[0].number, exact: true };
+  }
+  const partial = items
+    .filter((item) => item.confidence >= 55 && item.number.length >= 6)
+    .sort((a, b) => b.confidence - a.confidence)[0];
+  if (partial) return { number: partial.number.slice(0, 7), exact: false };
+  return { number: "", exact: false };
+}
+
+async function readHandwriting(canvas) {
+  const { gray, blue, width, height } = pixels(canvas);
+  const found = findNumberBoxes(gray, blue, width, height);
+  if (!found) return { number: "", exact: false };
+  const boxes = found.boxes;
+  const row = {
+    x0: Math.min(...boxes.map((box) => box.x0)),
+    y0: Math.min(...boxes.map((box) => box.y0)),
+    x1: Math.max(...boxes.map((box) => box.x1)),
+    y1: Math.max(...boxes.map((box) => box.y1)),
+  };
+  const engine = await worker();
+  if (!engine) return { number: "", exact: false };
+  const reads = [];
+  const line = cropOf(canvas, row, 0.35);
+  try {
+    reads.push(await recognize(engine, line, "7"));
+    reads.push(await recognize(engine, line, "13"));
+    let chosen = chooseReading(reads);
+    if (!chosen.exact) {
+      const binary = binarize(line, 150);
+      reads.push(await recognize(engine, binary, "7"));
+      binary.width = 0;
+      binary.height = 0;
+      chosen = chooseReading(reads);
+    }
+    if (!chosen.exact && boxes.length >= 6 && boxes.length <= 8) {
+      let digits = "";
+      for (const box of boxes) {
+        const glyph = cropOf(canvas, box, 0.28);
+        const read = await recognize(engine, binarize(glyph, 150), "10");
+        glyph.width = 0;
+        glyph.height = 0;
+        digits += read.number.replace(/\D/g, "")[0] ?? "";
+      }
+      if (digits) reads.push({ number: digits, confidence: digits.length === 7 ? 60 : 40 });
+      chosen = chooseReading(reads);
+    }
+    return chosen.exact
+      ? { number: correctDigits(chosen.number, boxes, gray, width), exact: true }
+      : chosen;
+  } finally {
+    line.width = 0;
+    line.height = 0;
+  }
+}
+
+export async function readSignInPdf(data, region, hooks) {
+  hooks.onStatus("Opening the PDF…");
+  const pdf = await pdfjs();
+  const workerSrc = (await import("./pdf.worker.min-nPT1SkGa.js")).default;
+  pdf.GlobalWorkerOptions.workerSrc = workerSrc;
+  const loading = pdf.getDocument({ data: data.slice(), wasmUrl: assetUrl("/pdfjs/") });
+  const doc = await loading.promise;
+  const pageCount = doc.numPages;
+  if (pageCount === 0) {
+    await loading.destroy();
+    throw new Error("This PDF has no pages.");
+  }
+  try {
+    for (let index = 0; index < pageCount && !hooks.shouldStop(); index++) {
+      hooks.onStatus(`Reading page ${index + 1} of ${pageCount}…`);
+      const page = await doc.getPage(index + 1);
+      const viewport = page.getViewport({ scale: 1 });
+      let member = "";
+      let exact = false;
+      let source = "none";
+      if ((page.rotate ?? 0) % 360 === 0) {
+        const content = await page.getTextContent();
+        const items = [];
+        for (const item of content.items) {
+          if (!("str" in item) || !("transform" in item)) continue;
+          const text = item.str;
+          if (!text.trim()) continue;
+          items.push({ str: text, x: item.transform[4] ?? 0, y: item.transform[5] ?? 0 });
+        }
+        const parsed = parseCornerText(cornerText(items, viewport.width, viewport.height, region));
+        if (parsed.number) {
+          member = parsed.number;
+          exact = parsed.exact;
+          source = "text";
+        }
+      }
+      const corner = await renderCorner(page, region);
+      const thumbUrl = await renderThumb(page);
+      const cropUrl = await jpegUrl(corner, corner.width, 0.86);
+      if (!exact) {
+        const fromBarcode = await readBarcode(corner);
+        if (fromBarcode) {
+          member = fromBarcode;
+          exact = true;
+          source = "scan";
+        }
+      }
+      if (!exact && !hooks.shouldStop()) {
+        const written = await readHandwriting(corner);
+        if (written.number && (written.exact || written.number.length > member.length)) {
+          member = written.number;
+          exact = written.exact;
+          source = "scan";
+        }
+      }
+      corner.width = 0;
+      corner.height = 0;
+      page.cleanup();
+      hooks.onPage({ index, member, exact, source: member ? source : "none", cropUrl, thumbUrl });
+    }
+  } finally {
+    await loading.destroy();
+  }
+}
