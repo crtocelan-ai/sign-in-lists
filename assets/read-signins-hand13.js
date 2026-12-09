@@ -30,7 +30,7 @@ function withTimeout(promise, ms) {
 }
 
 async function pdfjs() {
-  return import("./pdf-hand12.js");
+  return import("./pdf-hand13.js");
 }
 
 function cornerText(items, pageWidth, pageHeight, region) {
